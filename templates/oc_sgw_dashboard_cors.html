@@ -1,0 +1,173 @@
+{% extends 'base2.html' %}
+
+{% block css %}
+<style>
+    
+    body {
+    font-family: Arial, sans-serif;
+    background-color: #f8f9fa;
+    margin: 0;
+    padding: 0;
+}
+
+.scroll-container {
+    max-height: 590px; /* Adjust height as needed */
+    overflow-y: auto; /* Enables vertical scrolling */
+}
+
+h1 {
+    text-align: center;
+    margin-bottom: 20px;
+    color: #333;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: #fff;
+    border-radius: 8px;
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+}
+
+th, td {
+    padding: 12px 15px;
+    text-align: left;
+    border-bottom: 1px solid #ddd;
+    white-space: nowrap; /* Prevents text wrapping */
+}
+
+thead th {
+    background-color: #3c1089;
+    color: #fff;
+    font-weight: 600;
+    text-transform: uppercase;
+    position: sticky; /* Make the header sticky */
+    top: 0; /* Stick to the top of the container */
+    z-index: 1; /* Ensures the header stays above table content */
+}
+
+tr:nth-child(even) {
+    background-color: #f9f9f9;
+}
+
+tr:hover {
+    background-color: #f5f5f5;
+}
+
+.actions {
+    display: flex;
+    justify-content: center;
+}
+
+.actions a {
+    margin: 0 5px;
+    padding: 6px 12px;
+    color: #fff;
+    text-decoration: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.actions a.edit {
+    background-color: #007bff;
+}
+
+.actions a.delete {
+    background-color: #dc3545;
+}
+
+.actions a:hover {
+    filter: brightness(90%);
+}
+</style>
+{% endblock css %}
+
+{% block body %}
+<div class="container" style="max-width: 1700px">
+    {% if messages %}
+    <div class="container">
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}" role="alert">
+                {{ message }}
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+   
+    <h1>CORS Processing and Monitoring Centre Data</h1>
+    <a href="{% url 'sgw_cors_download_csv' %}" class="btn btn-primary">Download Data</a>
+    <div class="scroll-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Sr No</th>
+                    <th>Cors id</th>
+                    <th>State</th>
+                    <th>Site Name</th>
+                    <th>Site Code</th>
+                    <th>Latitude of Site (DMS) </th>
+                    <th>Longitude of Site (DMS) </th>
+                    <th>Ellipsoid Height (m)</th>
+                    <th>Vendor Username</th>
+                    <th>GD Username</th>
+                    <th>Status</th>
+                    <th>Validation</th>
+                    <th>Action</th>
+                   
+                </tr>
+            </thead>
+            <tbody>
+                {% for controlcentre in data %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td>{{ controlcentre.corsid }}</td>
+                        <td>{{ controlcentre.state }}</td>
+                        <td>{{ controlcentre.site_name }}</td>
+                        <td>{{ controlcentre.site_code }}</td>
+                        <td>{{ controlcentre.coordinates_of_sites_dms_lat }}</td>
+                        <td>{{ controlcentre.coordinates_of_sites_dms_long }}</td>
+                        <td>{{ controlcentre.coordinates_of_sites_dms_elp_height }}</td>
+                        <td>{{ controlcentre.vendor_username }}</td>
+                        <td>{{ controlcentre.gdc_username }}</td>
+                        <td>{{ controlcentre.status }}</td>
+                        <form id="status-form">
+                            {% csrf_token %}
+                            <td>
+                                <input type="checkbox" name="verify_{{ controlcentre.id }}" data-id="{{ controlcentre.id }}" {% if controlcentre.status == 'Verified' %} checked {% endif %}>
+                            </td>
+                            <td class="actions">
+                                <a href="{% url 'edit_oc_sgw_dashboard_cors' controlcentre.corsid %}" class="edit">Edit</a>
+                            </td>
+                        </form>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+   
+</div>
+<script>
+    document.querySelectorAll('input[type="checkbox"]').forEach(function(checkbox) {
+        checkbox.addEventListener('change', function() {
+            var formData = new FormData();
+            formData.append('csrfmiddlewaretoken', document.querySelector('[name="csrfmiddlewaretoken"]').value);
+            formData.append('id', this.getAttribute('data-id'));
+            formData.append('status', this.checked ? 'Verified' : 'Unverified');
+  
+            var xhr = new XMLHttpRequest();
+            xhr.open('POST', '{% url "oc_sgw_dashboard_corsupdate_status" %}', true);
+            xhr.onload = function() {
+                if (xhr.status >= 200 && xhr.status < 400) {
+                    // Handle successful response
+                    alert('Status updated successfully');
+                } else {
+                    // Handle error
+                    alert('An error occurred');
+                }
+            };
+            xhr.send(formData);
+        });
+    });
+  </script>
+{% endblock body %}

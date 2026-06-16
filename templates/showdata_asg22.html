@@ -1,0 +1,199 @@
+{% extends 'basic.html' %}  <!-- rename to match your actual base file name, e.g. 'base_cors.html' -->
+
+{% block title %}CORS Processing and Monitoring Centre Data{% endblock title %}
+
+{% block css %}
+<style>
+    body {
+        font-family: Arial, Helvetica, sans-serif;
+        background-color: #f8f9fa;
+        margin: 0;
+        padding: 0;
+    }
+
+    .container {
+        max-width: 1700px;
+        margin: 30px auto;
+        padding: 0 20px;
+    }
+
+    h1 {
+        text-align: center;
+        margin: 30px 0 20px;
+        color: #003d80;
+        font-weight: bold;
+    }
+
+    .btn-primary {
+        background-color: #003d80;
+        border-color: #003d80;
+        margin-bottom: 20px;
+    }
+
+    .btn-primary:hover {
+        background-color: #0055a4;
+        border-color: #0055a4;
+    }
+
+    .scroll-container {
+        max-height: 590px;
+        overflow-y: auto;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        background-color: #fff;
+    }
+
+    th, td {
+        padding: 12px 15px;
+        text-align: left;
+        border-bottom: 1px solid #ddd;
+        white-space: nowrap;
+    }
+
+    thead th {
+        background-color: #003d80;
+        color: white;
+        font-weight: 600;
+        text-transform: uppercase;
+        position: sticky;
+        top: 0;
+        z-index: 10;
+    }
+
+    tr:nth-child(even) {
+        background-color: #f9f9f9;
+    }
+
+    tr:hover {
+        background-color: #f0f4ff;
+    }
+
+    /* Optional: better checkbox style */
+    input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        cursor: pointer;
+    }
+</style>
+{% endblock css %}
+
+{% block body %}
+<div class="container">
+    {% if messages %}
+    <div class="alert-container">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <h1>CORS Processing and Monitoring Centre Data</h1>
+
+    <a href="{% url 'sgw_cors_download_csv' %}" class="btn btn-primary">
+        <i class="fa fa-download"></i> Download Data
+    </a>
+
+    <div class="scroll-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Sr No</th>
+                    <th>Cors id</th>
+                    <th>State</th>
+                    <th>Site Name</th>
+                    <th>Site Code</th>
+                    <th>Latitude of Site (DMS)</th>
+                    <th>Longitude of Site (DMS)</th>
+                    <th>Ellipsoid Height (m)</th>
+                    <th>Vendor Username</th>
+                    <th>GD Username</th>
+                    <th>Status</th>
+                    <!-- Uncomment if you want to re-enable edit & verify -->
+                    <!-- <th>Validation</th> -->
+                    <!-- <th>Action</th> -->
+                </tr>
+            </thead>
+            <tbody>
+                {% for controlcentre in data %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ controlcentre.corsid }}</td>
+                    <td>{{ controlcentre.state }}</td>
+                    <td>{{ controlcentre.site_name }}</td>
+                    <td>{{ controlcentre.site_code }}</td>
+                    <td>{{ controlcentre.coordinates_of_sites_dms_lat }}</td>
+                    <td>{{ controlcentre.coordinates_of_sites_dms_long }}</td>
+                    <td>{{ controlcentre.coordinates_of_sites_dms_elp_height }}</td>
+                    <td>{{ controlcentre.vendor_username }}</td>
+                    <td>{{ controlcentre.gdc_username }}</td>
+                    <td>{{ controlcentre.status }}</td>
+
+                    <!-- Uncomment below if you want to bring back checkbox + edit -->
+                    <!--
+                    <td>
+                        <input type="checkbox" name="verify_{{ controlcentre.id }}"
+                               data-id="{{ controlcentre.id }}"
+                               {% if controlcentre.status == 'Verified' %} checked {% endif %}>
+                    </td>
+                    <td class="actions">
+                        <a href="{% url 'edit_oc_sgw_dashboard_cors' controlcentre.corsid %}"
+                           class="btn btn-sm btn-info">Edit</a>
+                    </td>
+                    -->
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock body %}
+
+{% block js %}
+{{ block.super }}
+
+<script>
+    // Re-enable if you uncomment the checkbox part
+    /*
+    document.querySelectorAll('input[type="checkbox"]').forEach(function(checkbox) {
+        checkbox.addEventListener('change', function() {
+            var formData = new FormData();
+            formData.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+            formData.append('id', this.getAttribute('data-id'));
+            formData.append('status', this.checked ? 'Verified' : 'Unverified');
+
+            var xhr = new XMLHttpRequest();
+            xhr.open('POST', '{% url "oc_sgw_dashboard_corsupdate_status" %}', true);
+            xhr.onload = function() {
+                if (xhr.status >= 200 && xhr.status < 400) {
+                    alert('Status updated successfully');
+                } else {
+                    alert('An error occurred');
+                }
+            };
+            xhr.send(formData);
+        });
+    });
+    */
+
+    // Optional: close alerts after few seconds
+    setTimeout(function() {
+        $('.alert').alert('close');
+    }, 8000);
+</script>
+{% endblock js %}
+
+
+
+
+

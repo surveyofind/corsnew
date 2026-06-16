@@ -1,0 +1,350 @@
+{% extends 'grmdb/base.html' %}
+
+{% block css %}
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/jquery.dataTables.min.css">
+    <style>
+        .container {
+            max-width: 100%;
+            border-radius: 10px;
+            box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.1);
+           
+          
+        }
+        .filter-container {
+            display: flex;
+            justify-content: flex-start;
+            align-items: center;
+            background: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            gap: 15px;
+        }
+        #gdc-user {
+            width: 200px;
+            padding: 8px;
+            font-size: 14px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            background: #fff;
+            transition: border-color 0.3s ease;
+        }
+        #gdc-user:focus {
+            border-color: #007bff;
+            outline: none;
+        }
+        .table-wrapper {
+            margin: 15px;
+            background: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+        .table-container {
+            max-height: 600px;
+            overflow-y: auto;
+            border-radius: 8px 8px 0 0;
+        }
+        #data-table {
+            width: 90%!important;
+            margin: 0 auto;
+            background-color: #ffffff;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+        #data-table thead th {
+            background: linear-gradient(135deg, #007bff, #0056b3);
+            color: #ffffff;
+            font-weight: 600;
+            font-size: 14px;
+            padding: 12px;
+            text-align: center;
+            border-bottom: 2px solid #0056b3;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            white-space: nowrap;
+            
+        }
+        #data-table tbody td {
+            padding: 10px;
+            text-align: center;
+            font-size: 13px;
+            color: #333;
+            border-bottom: 1px solid #eee;
+            transition: background-color 0.3s ease;
+        }
+        #data-table tbody tr:hover {
+            background-color: #f1f8ff;
+        }
+        #data-table tbody tr:nth-child(even) {
+            background-color: #fafafa;
+        }
+        .image-link {
+            color: #007bff;
+            text-decoration: none;
+            font-size: 12px;
+            word-break: break-all;
+        }
+        .image-link:hover {
+            text-decoration: underline;
+            color: #0056b3;
+        }
+        .image-not-found {
+            color: #721c24;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .pagination-container {
+          
+            text-align: center;
+            background: #ffffff;
+            border-top: 1px solid #e0e0e0;
+            border-radius: 0 0 8px 8px;
+            margin-top: 10px;
+        }
+        .dataTables_paginate .paginate_button {
+            background: #007bff;
+            color: #fff !important;
+            padding: 6px 12px;
+            margin: 0 5px;
+            border-radius: 5px;
+            border: none;
+            transition: background 0.3s ease;
+            cursor: pointer;
+        }
+        .dataTables_paginate .paginate_button:hover {
+            background: #0056b3;
+        }
+        .dataTables_paginate .paginate_button.current {
+            background: #0056b3;
+            font-weight: bold;
+        }
+        .dataTables_paginate .paginate_button.disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .dataTables_filter input {
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            padding: 6px;
+            margin-left: 10px;
+        }
+        .dataTables_info {
+            font-size: 14px;
+            color: #666;
+            padding: 10px;
+            display: inline-block;
+        }
+        label {
+            font-weight: bold;
+            margin-right: 5px;
+            color: #444;
+        }
+        .see-more {
+            color: #007bff;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+        .see-more:hover {
+            color: #0056b3;
+        }
+    </style>
+{% endblock css %}
+
+{% block body %}
+<div class="container">
+    <div class="filter-container">
+        <label for="gdc-user">GDC User:</label>
+        <select id="gdc-user">
+            <option value="">All GDC Users</option>
+        </select>
+    </div>
+
+    <div class="table-wrapper">
+        <div class="table-container">
+            <table id="data-table" class="display">
+                <thead>
+                    <tr>
+                        <th>Key ID</th>
+                        <th>BM Type</th>
+                        <th>Pamphlet No</th>
+                        <th>State</th>
+                        <th>District</th>
+                        <th>Tehsil</th>
+                        <th>Pin Code</th>
+                        <th>Latitude</th>
+                        <th>Longitude</th>
+                        <th>Gravity Value</th>
+                        <th>BM Inscription</th>
+                        <th>Old Description</th>
+                        <th>Revised Description</th>
+                        <th>Condition SBM</th>
+                        <th>Condition Reference</th>
+                        <th>Line</th>
+                        <th>Image East</th>
+                        <th>Image West</th>
+                        <th>Image North</th>
+                        <th>Image South</th>
+                        <th>Inspecting Person</th>
+                        <th>Contact No</th>
+                        <th>Last Visit</th>
+                        <th>Inspection Remark</th>
+                        <th>Status</th>
+                        <th>GDC Username</th>
+                    </tr>
+                </thead>
+            </table>
+        </div>
+    </div>
+
+    <div class="pagination-container" id="pagination-container">
+        <div class="dataTables_info" id="data-table_info"></div>
+        <div class="dataTables_paginate" id="data-table_paginate"></div>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+
+<script>
+    function getCSRFToken() {
+        const tokenElement = document.querySelector('meta[name="csrf-token"]');
+        return tokenElement ? tokenElement.getAttribute('content') : '';
+    }
+
+    function populateDropdown(data) {
+        const gdcDropdown = document.getElementById('gdc-user');
+        gdcDropdown.innerHTML = `<option value="">All GDC Users</option>`;
+        data.gd_userss.forEach(user => {
+            gdcDropdown.innerHTML += `<option value="${user}">${user}</option>`;
+        });
+    }
+
+    $(document).ready(function() {
+        const table = $('#data-table').DataTable({
+            "processing": true,
+            "serverSide": true,
+            "ajax": {
+                "url": "/admin_api_obm_data/",
+                "type": "POST",
+                "data": function(d) {
+                    d.gdc_user = $('#gdc-user').val();
+                    d.csrfmiddlewaretoken = getCSRFToken();
+                },
+                "dataSrc": function(json) {
+                    if ($('#gdc-user option').length <= 1) {
+                        populateDropdown(json);
+                    }
+                    return json.data;
+                },
+                "error": function(xhr, error, thrown) {
+                    console.error('Error fetching data:', error, thrown);
+                    alert('An error occurred while loading data. Check the console for details.');
+                }
+            },
+            "columns": [
+                { "data": "updated_key_id" },
+                { "data": "bm_type" },
+                { "data": "pamphlet_no" },
+                { "data": "state" },
+                { "data": "district" },
+                { "data": "tahsil" },
+                { "data": "pincode" },
+                { "data": "latitude" },
+                { "data": "longitude" },
+                { "data": "gravity_value_microgal" },
+                { "data": "bm_inscription" },
+                { 
+                    "data": "old_description",
+                    "render": function(data, type, row) {
+                        if (type === 'display' && data) {
+                            if (data.length > 50) {
+                                return `<span class="short-desc">${data.substring(0, 50)}</span> <span class="see-more" data-full="${data}">See More</span>`;
+                            }
+                            return data;
+                        }
+                        return data;
+                    }
+                },
+                { 
+                    "data": "revised_description",
+                    "render": function(data, type, row) {
+                        if (type === 'display' && data) {
+                            if (data.length > 50) {
+                                return `<span class="short-desc">${data.substring(0, 50)}</span> <span class="see-more" data-full="${data}">See More</span>`;
+                            }
+                            return data;
+                        }
+                        return data;
+                    }
+                },
+                { "data": "condition_of_sbm" },
+                { "data": "condition_of_reference_pillar" },
+                { "data": "line" },
+                { 
+                    "data": "image_east",
+                    "render": function(data) {
+                        return data ? `<a href="${data}" target="_blank" class="image-link">View East</a>` : `<span class="image-not-found">Not Found</span>`;
+                    }
+                },
+                { 
+                    "data": "image_west",
+                    "render": function(data) {
+                        return data ? `<a href="${data}" target="_blank" class="image-link">View West</a>` : `<span class="image-not-found">Not Found</span>`;
+                    }
+                },
+                { 
+                    "data": "image_north",
+                    "render": function(data) {
+                        return data ? `<a href="${data}" target="_blank" class="image-link">View North</a>` : `<span class="image-not-found">Not Found</span>`;
+                    }
+                },
+                { 
+                    "data": "image_south",
+                    "render": function(data) {
+                        return data ? `<a href="${data}" target="_blank" class="image-link">View South</a>` : `<span class="image-not-found">Not Found</span>`;
+                    }
+                },
+                { "data": "inspecting_person" },
+                { "data": "contact_no" },
+                { "data": "last_date_of_visit" },
+                { "data": "inspection_remark" },
+                { "data": "status" },
+                { "data": "gd_username" }
+            ],
+            "pageLength": 10,
+            "ordering": true,
+            "searching": false,
+            "language": {
+                "search": "Filter records:",
+                "processing": "Loading data..."
+            },
+            "pagingType": "simple_numbers",
+            "info": true,
+            "dom": 'frt<"pagination-container"ip>',
+            "initComplete": function() {
+                $('#data-table_info').appendTo('#pagination-container');
+                $('#data-table_paginate').appendTo('#pagination-container');
+            }
+        });
+
+        // Handle "See More" click event
+        $('#data-table').on('click', '.see-more', function() {
+            const $this = $(this);
+            const fullText = $this.data('full');
+            const $shortDesc = $this.prev('.short-desc');
+
+            if ($this.text() === 'See More') {
+                $shortDesc.text(fullText);
+                $this.text('See Less');
+            } else {
+                $shortDesc.text(fullText.substring(0, 50));
+                $this.text('See More');
+            }
+        });
+
+        $('#gdc-user').on('change', function() {
+            table.ajax.reload();
+        });
+    });
+</script>
+{% endblock body %}

@@ -1,0 +1,145 @@
+{% extends 'grmdb/base.html' %}
+
+{% block css %}
+<style>
+  
+    button[type="submit"] {
+        padding: 10px 20px;
+        background-color: #007bff;
+        color: #fff;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 16px;
+    }
+    button[type="submit"]:hover {
+        background-color: #0056b3;
+    }
+
+</style>
+{% endblock css %}
+
+
+
+{% block body %}
+<div class="container">
+    
+    <h1>{{user.username}}</h1>
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div>
+            <label for="bm_type">OBM TYPE:</label>
+            <input type="text" id="bm_type" name="bm_type" value="{{ sbmalldata.bm_type }}" disabled>
+        </div>
+        <div>
+            <label for="pamphlet_no">PAMPHLET NO.:</label>
+            <input type="text" id="pamphlet_no" name="pamphlet_no" value="{{ sbmalldata.pamphlet_no }}">
+        </div>
+        <div>
+            <label for="state">STATE:</label>
+            <input type="text" id="state" name="state" value="{{ sbmalldata.state}}" disabled>
+        </div>
+        <div>
+            <label for="district">DISTRICT:</label>
+            <input type="text" id="district" name="district" value="{{ sbmalldata.district }}">
+            
+        </div>
+        <div>
+            <label for="tahsil">TAHSIL:</label>
+            <input type="text" id="tahsil" name="tahsil" value="{{ sbmalldata.tahsil }}">
+        </div>
+        <div>
+            <label for="pincode">PIN CODE:</label>
+            <input type="text" id="pincode" name="pincode" value="{{ sbmalldata.pincode }}">
+        </div>
+        <div>
+            <label for="latitude">LATITUDE:</label>
+            <input type="text" id="latitude" name="latitude" value="{{ sbmalldata.latitude }}" disabled>
+        </div>
+        <div>
+            <label for="longitude">LONGITUDE:</label>
+            <input type="text" id="longitude" name="longitude" value="{{ sbmalldata.longitude }}" disabled>
+        </div>
+        <div>
+            <label for="gravity_value_microgal">GRAVITY VALUE (MICROGAL):</label>
+            <input type="text" id="gravity_value_microgal" name="gravity_value_microgal" value="{{ sbmalldata.gravity_value_microgal }}" disabled>
+        </div>
+        <div>
+            <label for="bm_inscription">OBM INSCRIPTION:</label>
+            <input type="text" id="bm_inscription" name="bm_inscription" value="{{ sbmalldata.bm_inscription }}" maxlength="100">
+        </div>
+        <div>
+            <label for="old_description">SBM OLD DESCRIPTION:</label>
+            <input type="text" id="old_description" name="old_description" value="{{ sbmalldata.old_description }}">
+        </div>
+        <div>
+            <label for="revised_description">SBM REVISED DESCRIPTION (IF NECESSARY):</label>
+            <input type="text" id="revised_description" name="revised_description" value="{{ sbmalldata.revised_description }}">
+        </div>
+        <div>
+            <label for="condition_of_sbm">CONDITION OF SBM:</label>
+            <select id="condition_of_sbm" name="condition_of_sbm" class="form-select">
+                <option value="None">Select Option</option>
+                <option value="Intact">Intact</option>
+                <option value="Partially Destroyed">Partially Destroyed</option>
+                <option value="Destroyed">Destroyed</option>
+            </select>
+        </div>
+        <div>
+            <label for="condition_of_reference_pillar">CONDITION OF REFERENCE PILLAR (IF NECESSARY):</label>
+            <select id="condition_of_reference_pillar" name="condition_of_reference_pillar" class="form-select">
+                <option value="None">Select Option</option>
+                <option value="Intact">Intact</option>
+                <option value="Partially Destroyed">Partially Destroyed</option>
+                <option value="Destroyed">Destroyed</option>
+            </select>
+        </div>
+        <div>
+            <label for="line">LINE NAME:</label>
+            <input type="text" id="line" name="line" value="{{ sbmalldata.line }}">
+        </div>
+        <div>
+            <label for="image_east">IMAGE EAST UPLOADED BY THE FIELD TEAM:</label>
+            <input type="file" id="image_east" name="image_east" value="{{ sbmalldata.image_east }}">
+        </div>
+        <div>
+            <label for="image_west">IMAGE WEST UPLOADED BY THE FIELD TEAM:</label>
+            <input type="file" id="image_west" name="image_west" value="{{ sbmalldata.image_west }}">
+        </div>
+        <div>
+            <label for="image_north">IMAGE NORTH UPLOADED BY THE FIELD TEAM:</label>
+            <input type="file" id="image_north" name="image_north" value="{{ sbmalldata.image_north }}">
+        </div>
+        <div>
+            <label for="image_south">IMAGE SOUTH UPLOADED BY THE FIELD TEAM:</label>
+            <input type="file" id="image_south" name="image_south" value="{{ sbmalldata.image_south }}">
+        </div>
+        <div>
+            <label for="inspecting_person">INSPECTING PERSON NAME & DESIGNATION:</label>
+            <input type="text" id="inspecting_person" name="inspecting_person" value="{{ sbmalldata.inspecting_person }}">
+        </div>
+        <div>
+            <label for="contact_no">INSPECTING PERSON CONTACT NO.:</label>
+            <input type="text" id="contact_no" name="contact_no" value="{{ sbmalldata.contact_no }}">
+        </div>
+        <div>
+            <label for="last_date_of_visit">LAST DATE OF VISIT:</label>
+            <input type="date" id="last_date_of_visit" name="last_date_of_visit" value="{{ sbmalldata.last_date_of_visit }}">
+        </div>
+        <div>
+            <label for="inspection_remark">INSPECTION REMAR:</label>
+            <input type="text" id="inspection_remark" name="inspection_remark" value="{{ sbmalldata.inspection_remark }}">
+        </div>
+        <div>
+            <label for="gd_username">GDC NAME:</label>
+            <input type="text" id="gd_username" name="gd_username" value="{{ sbmalldata.gd_username }}" disabled>
+        </div>
+        <div>
+            <label for="updatetime">LAST UPDATE TIME:</label>
+            <input type="text" id="updatetime" name="updatetime" value="{{ sbmalldata.updatetime }}" disabled>
+        </div>
+        
+        <button type="submit">Save Changes</button>
+    </form>
+</div>
+{% endblock body %}

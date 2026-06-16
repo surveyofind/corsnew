@@ -1,0 +1,315 @@
+
+
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GROUND REFERENCE MARK DATABASE PORTAL</title>
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Custom CSS -->
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f0f4f8, #d9e2ec);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: linear-gradient(90deg, #007bff, #00c4ff);
+            padding: 30px;
+            color: white;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            border-bottom-left-radius: 20px;
+            border-bottom-right-radius: 20px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin: 0;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .logo {
+            text-align: center;
+            margin: 40px 0;
+        }
+
+        .logo img {
+            max-width: 300px;
+            transition: transform 0.3s ease;
+        }
+
+        .logo img:hover {
+            transform: scale(1.05);
+        }
+
+        .login-container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            margin: 30px 0;
+            transition: transform 0.3s ease;
+        }
+
+        .login-container:hover {
+            transform: translateY(-5px);
+        }
+
+        .login-container h2 {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            color: #444;
+        }
+
+        .form-control {
+           
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-control:focus {
+            border-color: #007bff;
+            box-shadow: 0 0 5px rgba(0, 123, 255, 0.3);
+        }
+
+        .btn-primary {
+            background: linear-gradient(90deg, #007bff, #00c4ff);
+            border: none;
+            padding: 12px;
+            font-weight: 600;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(90deg, #0056b3, #009cff);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 123, 255, 0.4);
+        }
+
+        .signup-link {
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        .signup-link a {
+            color: #007bff;
+            font-weight: 600;
+            transition: color 0.3s ease;
+        }
+
+        .signup-link a:hover {
+            color: #0056b3;
+            text-decoration: underline;
+        }
+
+        .table-container {
+            margin-top: 40px;
+            padding: 20px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .table-container h3 {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .scroll-table {
+            max-height: 500px;
+            overflow-y: auto;
+            border-radius: 10px;
+        }
+
+        .table {
+            width: 100%;
+            background: white;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        .table thead th {
+            background: linear-gradient(90deg, #007bff, #00c4ff);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .table td {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            color: #555;
+        }
+
+        .table tr:hover {
+            background-color: #f5f7fa;
+            transition: background-color 0.3s ease;
+        }
+
+        .iframe-container {
+            margin: 30px 0;
+            padding: 0;
+            height: 100%; /* Ensure it takes full height of the column */
+        }
+
+        .iframe-container iframe {
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+            width: 100%; /* Full width of the col-md-8 */
+            height: 500px; /* Increased height for better visibility */
+        }
+
+        .iframe-container iframe:hover {
+            transform: scale(1.02);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container-fluid">
+    <div class="header">
+        <h1>GROUND REFERENCE MARK DATABASE PORTAL</h1>
+    </div>
+    <div class="logo">
+        <img src="{% static 'img/logo.png' %}" alt="LOGO">
+    </div>
+
+    <div class="row" style='margin-top: -61px;'>
+        <!-- Login Form Section -->
+        <div class="col-md-3">
+            <div class="login-container">
+                <h2>Login</h2>
+                {% if error %}
+                <div style="color: #dc3545; text-align: center;">{{ error }}</div>
+                {% endif %}
+                <form action="" method="POST"> {% csrf_token %}
+                    <div class="form-group">
+                        <label for="user_type">Select Database:</label>
+                        <select name="user_type" id="user_type" class="form-control">
+                            <option value="gtstation">Geodetic Triangulated Station</option>
+                            <option value="gcp">Ground Control Point</option>
+                            <option value="sbm">Standard Bench Mark</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="user_type">Select User:</label>
+                        <select name="username" id="username" class="form-control">
+                            <option value="">Select Geo-Spatial Directorate</option>
+                            {% for user in gd_users %}
+                            <option value="{{ user.username }}">{{ user.username }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="password">Password:</label>
+                        <div class="password-input">
+                            <input type="password" name="password" id="password" class="form-control" required>
+                            <span class="toggle-password" onclick="togglePasswordVisibility()">&#x1F441;</span>
+                            <a href="{% url 'grmdbforgot_password' %}">Forget Password</a>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Login</button>
+                    <p class="signup-link"><b>Admin Login </b> <a href="{% url 'admin_login' %}">Login</a></p>
+                </form>
+            </div>
+        </div>
+
+        <!-- Iframe/Map Section -->
+        <div class="col-md-9">
+            <div class="iframe-container">
+                <iframe src="http://103.206.29.55:8081/" width="100%" height="400"></iframe>
+            </div>
+        </div>
+    </div>
+
+    <!-- Full-Width Table Section -->
+    <div class="row">
+        <div class="col-md-12">
+            <div class="table-container">
+                <h3>GRMDB Inspection Report</h3>
+                <a href="{% url 'download_summary_csv' %}" class="btn btn-primary mb-3">Download CSV</a>
+                <div class="scroll-table">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>GD NAME</th>
+                                <th>NO OF SBM (Inspected In Last Month)</th>
+                                <th>NO OF GTS (Inspected In Last Month)</th>
+                                <th>NO OF GCP (Inspected In Last Month)</th>
+                                <th>Total NO OF SBM (Populated on portal)</th>
+                                <th>NO OF SBM (Inspected Till Date)</th>
+                                <th>Total NO OF GTS (Populated on portal)</th>
+                                <th>NO OF GTS (Inspected Till Date)</th>
+                                <th>Total NO OF GCP (Populated on portal)</th>
+                                <th>NO OF GCP (Inspected Till Date)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in summary %}
+                            <tr>
+                                <td>{{ item.gdc_username }}</td>
+                                <td>{{ item.num_sbm }}</td>
+                                <td>{{ item.num_gt }}</td>
+                                <td>{{ item.num_gcp }}</td>
+                                <td>{{ item.total_sbm_portal }}</td>
+                                <td>{{ item.total_sbm }}</td>
+                                <td>{{ item.total_gt_portal }}</td>
+                                <td>{{ item.total_gt }}</td>
+                                <td>{{ item.total_gcp_portal }}</td>
+                                <td>{{ item.total_gcp }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Bootstrap JS and dependencies -->
+<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+<script>
+    function togglePasswordVisibility() {
+        var passwordInput = document.getElementById("password");
+        var toggleButton = document.querySelector(".toggle-password");
+        if (passwordInput.type === "password") {
+            passwordInput.type = "text";
+            toggleButton.innerHTML = "&#x1F440;"; // Change to 'Hide' icon
+        } else {
+            passwordInput.type = "password";
+            toggleButton.innerHTML = "&#x1F441;"; // Change to 'Show' icon
+        }
+    }
+</script>
+</body>
+</html>

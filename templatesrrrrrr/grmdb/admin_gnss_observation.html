@@ -1,0 +1,379 @@
+{% extends 'grmdb/base.html' %}
+
+{% block css %}
+<style>
+    
+    body {
+    font-family: Arial, sans-serif;
+    background-color: #f8f9fa;
+    margin: 0;
+    padding: 0;
+}
+
+.scroll-container {
+    max-height: 550px; /* Adjust height as needed */
+    overflow-y: auto; /* Enables vertical scrolling */
+}
+
+h1 {
+    text-align: center;
+    margin-bottom: 20px;
+    color: #333;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: #fff;
+    border-radius: 8px;
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+}
+
+th, td {
+    padding: 12px 15px;
+    text-align: left;
+    border-bottom: 1px solid #ddd;
+    white-space: nowrap; /* Prevents text wrapping */
+}
+
+thead th {
+    background-color: #3c1089;
+    color: #fff;
+    font-weight: 600;
+    text-transform: uppercase;
+    position: sticky; /* Make the header sticky */
+    top: 0; /* Stick to the top of the container */
+    z-index: 1; /* Ensures the header stays above table content */
+}
+
+tr:nth-child(even) {
+    background-color: #f9f9f9;
+}
+
+tr:hover {
+    background-color: #f5f5f5;
+}
+
+.actions {
+    display: flex;
+    justify-content: center;
+}
+
+.actions a {
+    margin: 0 5px;
+    padding: 6px 12px;
+    color: #fff;
+    text-decoration: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.actions a.edit {
+    background-color: #007bff;
+}
+
+.actions a.delete {
+    background-color: #dc3545;
+}
+
+.actions a:hover {
+    filter: brightness(90%);
+}
+.show-more {
+    color: #007bff;
+    cursor: pointer;
+}
+</style>
+<style>
+    .download-btn {
+        display: inline-block;
+        padding: 8px 12px;
+        background-color: #007bff; /* Blue background */
+        color: white;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        text-align: center;
+        text-decoration: none;
+    }
+    
+    .download-btn:hover {
+        background-color: #0056b3; /* Darker blue on hover */
+    }
+
+    .download-btn:focus {
+        outline: none;
+    }
+</style>
+<style>
+    .image-preview {
+        position: absolute;
+        display: none;
+        z-index: 1000;
+        border: 1px solid #ddd;
+        background-color: #fff;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+        max-width: 200px;
+        max-height: 200px;
+    }
+    
+    .image-preview img {
+        width: 100%;
+        height: auto;
+        display: block;
+    }
+    </style>
+{% endblock css %}
+
+{% block body %}
+<div class="container" style="max-width: 1700px">
+    {% if messages %}
+    <div class="container">
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}" role="alert">
+                {{ message }}
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+   
+    <h1>{{username}}</h1>
+    <a href="{% url 'download_gnss_observation' %}" class="btn btn-primary">Download Data</a>
+    <div class="scroll-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Sr NO.</th>
+                    <th>Key Id.</th>
+                    <th>GCP NAME</th>
+                    <th>STATE</th>
+                    <th>DISTRICT</th>
+                    <th>TAHSIL</th>
+                    <th>PIN CODE</th>
+                    <th>LATITUDE (DD)</th>
+                    <th>LONGITUDE (DD)</th>
+                    <th>Ellipsoid HEIGHT (m)</th>
+                    <th>GCP ON</th>
+                    <th>GCP REVISED DESCRIPTION (IF NECESSARY)</th>
+                    <th>CONDITION OF GCP</th>
+                    <th>IMAGE EAST UPLOADED BY THE FIELD TEAM</th>
+                    <th>IMAGE WEST UPLOADED BY THE FIELD TEAM</th>
+                    <th>IMAGE NORTH UPLOADED BY THE FIELD TEAM</th>
+                    <th>IMAGE SOUTH UPLOADED BY THE FIELD TEAM</th>
+                    <th>CloseUp Image Uploaded By The Field Team</th>
+                    <th>Observer Name</th>
+                    <th>Observer Contact No.</th>
+                    <th>Observer Designation</th>
+                    <th>Date of Observation</th>
+                    <th>Julian Day</th>
+                    <th>Start Time</th>
+                    <th>Close Time</th>
+                    <th>Duration</th>
+                    <th>Antenna Make</th>
+                    <th>Antenna Models</th>
+                    <th>Antenna Serial No.</th>
+                    <th>Receiver Make</th>
+                    <th>Receiver Models</th>
+                    <th>Receiver Serial No.</th>
+                    <th>Mean Antenna Height (Vertical)</th>
+                    <th>Mean Antenna Height (Slant)</th>
+                    <th>Raw File</th>
+                    <th>RINEX File</th>
+                    <th>GNSS Observation Site Log </th>
+                    <th>Showing Antenna Measurement (Slant) </th>
+                    <th>Observer Remark</th>
+                    <th>Gdc Name</th>
+                  
+                </tr>
+            </thead>
+            <tbody>
+                
+                {% for i in data %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ i.keyid }}</td>
+                   
+                    <td>{{i.gcp_name}}</td>
+                    <td>{{i.state}}</td>
+                    <td>{{i.district}}</td>
+                    <td>{{i.tahsil}}</td>
+                    <td>{{i.pincode}}</td>
+                    <td>{{i.latitude}}</td>
+                    <td>{{i.longitude}}</td>
+                    <td>{{i.ellipsoidheight}}</td>
+                    <td>{{i.gcp_on_pillar}}</td>
+                    <td>
+                        {% if i.revised_description|length > 50 %}
+                            <span class="short-text">{{ i.revised_description|slice:":30" }}...</span>
+                            <span class="full-text" style="display:none;">{{ i.revised_description }}</span>
+                            <span class="show-more" onclick="toggleText(this)">Show more</span>
+                        {% else %}
+                            {{ i.revised_description }}
+                        {% endif %}
+                    </td>
+                    <td>{{i.conduction_of_gcp}}</td>
+                    <td>
+                        {% if i.image_east %}
+                            <a href="{{ i.image_east.url }}" target="_blank" 
+                               class="image-link" 
+                               data-image="{{ i.image_east.url }}">Image</a>
+                        {% else %}
+                            No Image Available
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if i.image_west %}
+                            <a href="{{ i.image_west.url }}" target="_blank" 
+                               class="image-link" 
+                               data-image="{{ i.image_west.url }}">Image</a>
+                        {% else %}
+                            No Image Available
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if i.image_north %}
+                            <a href="{{ i.image_north.url }}" target="_blank" 
+                               class="image-link" 
+                               data-image="{{ i.image_north.url }}">Image</a>
+                        {% else %}
+                            No Image Available
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if i.image_south %}
+                            <a href="{{ i.image_south.url }}" target="_blank" 
+                               class="image-link" 
+                               data-image="{{ i.image_south.url }}">Image</a>
+                        {% else %}
+                            No Image Available
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if i.closeup_image %}
+                            <a href="{{ i.closeup_image.url }}" target="_blank" 
+                               class="image-link" 
+                               data-image="{{ i.closeup_image.url }}">Image</a>
+                        {% else %}
+                            No Image Available
+                        {% endif %}
+                    </td>
+                    <td>{{ i.observer_name }}</td>
+                    <td>{{ i.observer_contactno }}</td>
+                    <td>{{ i.observer_designation }}</td>
+                    <td>{{ i.date_of_observation }}</td>
+                    <td>{{ i.julian_day }}</td>
+                    <td>{{ i.start_time }}</td>
+                    <td>{{ i.close_time }}</td>
+                    <td>{{ i.duration }}</td>
+                    <td>{{ i.antenna_make }}</td>
+                    <td>{{ i.antenna_models }}</td>
+                    <td>{{ i.antenna_serial_no }}</td>
+                    <td>{{ i.receiver_make }}</td>
+                    <td>{{ i.receiver_modles }}</td>
+                    <td>{{ i.receiver_serial_no }}</td>
+                    <td>{{ i.mean_antenna_height_vertical }}</td>
+                    <td>{{ i.mean_antenna_height_slant }}</td>
+                    <td>
+                        {% if i.rawfile %}
+                            <button class="download-btn" data-url="{% url 'serve_external_file' file_path=i.rawfile %}">
+                                Download Raw File
+                            </button>
+                        {% else %}
+                            No File
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if i.rinexfile %}
+                            <button class="download-btn" data-url="{% url 'serve_external_file' file_path=i.rinexfile %}">
+                                Download RINEX File
+                            </button>
+                        {% else %}
+                            No File
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if i.gnssobserverpdf %}
+                            <button class="download-btn" data-url="{% url 'serve_external_file' file_path=i.gnssobserverpdf %}">
+                                GNSS Observation Site Log
+                            </button>
+                        {% else %}
+                            No File
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if i.ImageAntennaSlant %}
+                            <a href="{% url 'serve_external_file' file_path=i.ImageAntennaSlant %}" target="_blank">
+                                <img src="{% url 'serve_external_file' file_path=i.ImageAntennaSlant %}" alt="Image" style="max-width: 100px; max-height: 100px;">
+                            </a>
+                        {% else %}
+                            No Image Available
+                        {% endif %}
+                    </td>
+                    <td>{{ i.observer_remark }}</td>
+                    <td>{{ i.gdc_username }}</td>
+                
+                 
+                </tr>
+           {% endfor %}
+               
+            </tbody>
+        </table>
+    </div>
+   
+</div>
+{% endblock body %}
+
+
+{% block js %}
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        // Select all download buttons
+        const downloadButtons = document.querySelectorAll(".download-btn");
+
+        downloadButtons.forEach((button) => {
+            button.addEventListener("click", function () {
+                const fileUrl = this.getAttribute("data-url");
+
+                if (fileUrl) {
+                    // Create an invisible anchor element
+                    const a = document.createElement("a");
+                    a.href = fileUrl;
+                    a.download = ""; // Use the default file name from the server
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                } else {
+                    alert("File not available for download.");
+                }
+            });
+        });
+    });
+</script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const previewContainer = document.createElement('div');
+        previewContainer.classList.add('image-preview');
+        document.body.appendChild(previewContainer);
+    
+        document.querySelectorAll('.image-link').forEach(link => {
+            link.addEventListener('mouseenter', function(event) {
+                const imageUrl = this.getAttribute('data-image');
+                previewContainer.innerHTML = `<img src="${imageUrl}" alt="Preview">`;
+                previewContainer.style.display = 'block';
+            });
+    
+            link.addEventListener('mousemove', function(event) {
+                previewContainer.style.top = `${event.pageY + 10}px`;
+                previewContainer.style.left = `${event.pageX + 10}px`;
+            });
+    
+            link.addEventListener('mouseleave', function() {
+                previewContainer.style.display = 'none';
+            });
+        });
+    });
+    </script>
+
+{% endblock js %}

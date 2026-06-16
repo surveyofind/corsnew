@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CORS Database Portal</title>
+  <link href="/favicon.ico" type="image/x-icon" rel="icon"/>
+  <link href="/favicon.ico" type="image/x-icon" rel="shortcut icon"/>
+
+  <!-- CSS Files -->
+  <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}"/>
+  <link rel="stylesheet" href="{% static 'css/animate.css' %}"/>
+  <link rel="stylesheet" href="{% static 'css/owl.carousel.css' %}"/>
+  <link rel="stylesheet" href="{% static 'css/font-awesome.css' %}"/>
+  <link rel="stylesheet" href="{% static 'css/themify-icons.css' %}"/>
+  <link rel="stylesheet" href="{% static 'css/flaticon.css' %}"/>
+  <link rel="stylesheet" href="{% static 'css/layers.css' %}"/>
+  <link rel="stylesheet" href="{% static 'css/settings.css' %}"/>
+  <link rel="stylesheet" href="{% static 'css/prettyPhoto.css' %}"/>
+  <link rel="stylesheet" href="{% static 'css/shortcodes.css' %}"/>
+  <link rel="stylesheet" href="{% static 'css/notfound.css' %}"/>
+  <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.10.24/css/jquery.dataTables.min.css">
+  <link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
+  
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+	<script async src="https://www.googletagmanager.com/gtag/js?id=G-FT4YTPJTYK"></script>
+
+  <!-- DataTables (if needed) -->
+  <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.10.24/css/jquery.dataTables.min.css">
+
+  <!-- Google Analytics -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-FT4YTPJTYK"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-FT4YTPJTYK');
+  </script>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    /* Header Top */
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 20px;
+     
+      color: white;
+      flex-wrap: wrap;
+      border-bottom: 2px solid rgba(255,255,255,0.3);
+    }
+
+    .header-top .left-section {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .header-top .left-section img {
+      height: 75px;
+    }
+
+    .header-top .left-section div span {
+      display: block;
+      font-weight: bold;
+      font-size: 15px;
+      line-height: 1.3;
+    }
+
+    .header-top .left-section div span:last-child {
+      font-size: 13px;
+      font-weight: normal;
+    }
+
+    .header-banner {
+      text-align: center;
+      flex: 1;
+      min-width: 280px;
+    }
+
+    .banner {
+      background-color: #003d80;
+      color: white;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-weight: bold;
+      font-size: 17px;
+      display: inline-block;
+      margin-bottom: 5px;
+    }
+
+    .banner-text {
+      font-style: italic;
+      color: #0e0404;
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    .header-top .right-section img {
+      height: 90px;
+    }
+
+    /* Navigation Bar */
+    nav {
+      background-color: #003d80;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      min-height: 55px;
+    }
+
+    .nav-links a {
+      color: white;
+      text-decoration: none;
+      padding: 14px 20px;
+      font-weight: bold;
+      font-size: 15px;
+      transition: background 0.3s;
+    }
+
+    .nav-links a:hover {
+      background-color: #0055a4;
+    }
+
+    /* Search Bar - Beautiful & Responsive */
+    .search-bar {
+      flex: 1;
+      max-width: 400px;
+      margin: 0 20px;
+    }
+
+    .search-bar form {
+      display: flex;
+      border-radius: 30px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+      background: white;
+    }
+
+    .search-bar input {
+      padding: 10px 15px;
+      border: none;
+      outline: none;
+      font-size: 14px;
+      width: 100%;
+    }
+
+    .search-bar button {
+      background-color: #13167b;
+      color: white;
+      border: none;
+      padding: 0 18px;
+      cursor: pointer;
+      font-size: 16px;
+      transition: background 0.3s;
+    }
+
+    .search-bar button:hover {
+      background-color: #e55a00;
+    }
+
+    /* Right Section: User Info */
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      color: white;
+      font-weight: bold;
+      flex-shrink: 0;
+    }
+
+    .nav-right a {
+      color: white;
+      text-decoration: none;
+      padding: 8px 15px;
+     
+      border-radius: 4px;
+      font-size: 14px;
+    }
+
+   
+
+    /* Responsive Design */
+    @media (max-width: 992px) {
+      .header-top {
+        flex-direction: column;
+        text-align: center;
+        gap: 15px;
+      }
+      .header-top .left-section,
+      .header-top .right-section {
+        order: 2;
+      }
+      .header-banner {
+        order: 1;
+      }
+    }
+
+    @media (max-width: 768px) {
+      nav {
+        flex-direction: column;
+        padding: 10px 20px;
+        gap: 12px;
+      }
+      .search-bar {
+        max-width: 100%;
+        order: 3;
+        margin: 0;
+      }
+      .nav-right {
+        order: 2;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .header-top .left-section img,
+      .header-top .right-section img {
+        height: 60px;
+      }
+      .banner {
+        font-size: 15px;
+        padding: 6px 12px;
+      }
+      .banner-text {
+        font-size: 16px;
+      }
+    }
+  </style>
+
+  {% block css %}{% endblock css %}
+</head>
+<body>
+
+  <header>
+    <!-- Top Header -->
+    <div class="header-top">
+      <div class="left-section">
+        <img src="{% static 'img/logo.png' %}" alt="Survey of India Logo">
+       
+      </div>
+
+      <div class="header-banner">
+        <div class="banner">Ā SETU HIMACHALAM - FROM KANYAKUMARI TO THE HIMALAYAS</div>
+        <p class="banner-text">Welcome to the CORS Database Portal</p>
+      </div>
+
+      <div class="right-section">
+        <img src="{% static 'img/dst-logo.png' %}" alt="DST Logo">
+      </div>
+    </div>
+
+    <!-- Navigation with Search Bar -->
+    <nav>
+      <div class="nav-links">
+    
+        <a href="{% url 'directordashbaord' %}">Home</a>
+       
+       
+        <!-- <a href="#">About</a> <a href="#">Services</a> <a href="#">Contact</a> -->
+       
+      </div> 
+
+      <!-- Search Bar -->
+      <!-- Search Bar -->
+      {% if user.controlcentre %}
+        <div class="search-bar">
+          <form action="{% url 'control_centre_dashboard' %}" method="POST">{% csrf_token %}
+            <input type="text" name="searchdata" placeholder="Search the portal..." required>
+            <button type="submit"><i class="fa fa-search"></i></button>
+          </form>
+        </div>
+      {% elif user.vendor %} 
+        <div class="search-bar">
+          <form action="{% url 'vender_dashboard' %}" method="POST">{% csrf_token %}
+            <input type="text" name="searchdata" placeholder="Search the portal..." required>
+            <button type="submit"><i class="fa fa-search"></i></button>
+          </form>
+        </div>
+      {% elif user.director %}       
+        <div class="search-bar">
+          <form action="{% url 'directordashbaord' %}" method="POST">{% csrf_token %}
+            <input type="text" name="searchdata" placeholder="Search the portal..." required>
+            <button type="submit"><i class="fa fa-search"></i></button>
+          </form>
+        </div>
+      {% elif user.gdc %} 
+        <div class="search-bar">
+          <form action="{% url 'gdc_dashboard' %}" method="POST">{% csrf_token %}
+            <input type="text" name="searchdata" placeholder="Search the portal..." required>
+            <button type="submit"><i class="fa fa-search"></i></button>
+          </form>
+        </div>
+      {% else %} 
+        <div class="search-bar">
+          <form action="" method="POST">{% csrf_token %}
+            <input type="text" name="searchdata" placeholder="Search the portal..." required>
+            <button type="submit"><i class="fa fa-search"></i></button>
+          </form>
+        </div>
+      {% endif %}
+      <!-- Login / Logout Section -->
+      <div class="nav-right">
+        {% if user.is_authenticated %}
+          <span>Welcome, <strong>{{ user.get_full_name|default:user.username }}</strong></span>
+          <a href="{% url 'logout_view' %}">Logout</a>
+        {% else %}
+          <a href="{% url 'login_view' %}">Login</a>
+        {% endif %}
+      </div>
+    </nav>
+  </header>
+
+  {% block body %}
+    <!-- Your page content goes here -->
+  {% endblock body %}
+
+  {% block js %}
+    <script type="text/javascript" src="{% static 'js/textsizer.js' %}"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.datatables.net/1.10.24/js/jquery.dataTables.min.js"></script>
+  {% endblock js %}
+
+</body>
+</html>

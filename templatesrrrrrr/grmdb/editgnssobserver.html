@@ -1,0 +1,278 @@
+{% extends 'grmdb/base.html' %}
+{% load static %}
+
+{% block body %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit GCP Data</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css">
+</head>
+<body>
+    <div class="container mt-5">
+        <h1 class="text-center">Edit Gnss Observation Data</h1>
+        <a href="{% static 'img/SITELOGforTP.pdf' %}" class="btn btn-primary" download >Download Observation Site Log</a>
+        <form action="" method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="row" style="
+            margin-top: 50px;">
+                <!-- Column 1 -->
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label for="observer_name" class="form-label">Observer Name</label>
+                        <input type="text" id="observer_name" name="observer_name" class="form-control" value="{{ data.observer_name }}">
+                    </div>
+                    <div class="mb-3">
+                        <label for="observer_contactno" class="form-label">Observer Contact No.</label>
+                        <input type="text" id="observer_contactno" name="observer_contactno" class="form-control" value="{{ data.observer_contactno }}">
+                    </div>
+                    <div class="mb-3">
+                        <label for="observer_designation" class="form-label">Observer Designation</label>
+                        <input type="text" id="observer_designation" name="observer_designation" class="form-control" value="{{ data.observer_designation }}">
+                    </div>
+                    <div class="mb-3">
+                        <label for="date_of_observation" class="form-label">Date of Observation</label>
+                        <input type="date" id="date_of_observation" name="date_of_observation" class="form-control" value="{{ data.date_of_observation }}" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="start_time" class="form-label">Start Time (As per Field Site Log)</label>
+                        <input
+                            type="datetime-local"
+                            id="start_time"
+                            name="start_time"
+                            class="form-control"
+                            value="{{ data.start_time }}"
+                            onchange="calculateDuration()"
+                        >
+                    </div>
+                    <div class="mb-3">
+                        <label for="close_time" class="form-label">Close Time (As per Field Site Log)</label>
+                        <input
+                            type="datetime-local"
+                            id="close_time"
+                            name="close_time"
+                            class="form-control"
+                            value="{{ data.close_time }}"
+                            onchange="calculateDuration()"
+                        >
+                    </div>
+                    <div class="mb-3">
+                        <label for="duration" class="form-label">Duration</label>
+                        <input
+                            type="text"
+                            id="duration"
+                            name="duration"
+                            class="form-control"
+                            readonly
+                        >
+                    </div>
+                    <div id="duration-warning" style="color: red; display: none;">
+                        Duration must be at least 8 hour.
+                    </div>
+                    <div class="mb-3">
+                        <label for="receiver_make" class="form-label">Receiver Make</label>
+                        <select id="receiver_make" name="receiver_make" class="form-control">
+                            <option value="">-- Select Receiver Make --</option>
+                            <option value="Trimble" {% if data.receiver_make == "Trimble" %}selected{% endif %}>Trimble</option>
+                            <option value="Leica" {% if data.receiver_make == "Leica" %}selected{% endif %}>Leica</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="receiver_modles" class="form-label">Receiver Model</label>
+                        <select id="receiver_modles" name="receiver_modles" class="form-control">
+                            <option value="">-- Select Receiver Model --</option>
+                            <!-- Options populated dynamically by JavaScript -->
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="receiver_serial_no" class="form-label">Receiver Serial No.</label>
+                        <input type="text" id="receiver_serial_no" name="receiver_serial_no" class="form-control" value="{{ data.receiver_serial_no }}">
+                    </div>
+                    
+                </div>
+                
+                <!-- Column 2 -->
+                <div class="col-md-6">
+
+                    <div class="mb-3">
+                        <label for="antenna_make" class="form-label">Antenna Make</label>
+                        <select id="antenna_make" name="antenna_make" class="form-control">
+                            <option value="">-- Select Antenna Make --</option>
+                            <option value="Trimble" {% if data.antenna_make == "Trimble" %}selected{% endif %}>Trimble</option>
+                            <option value="Leica" {% if data.antenna_make == "Leica" %}selected{% endif %}>Leica</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="antenna_models" class="form-label">Antenna Model</label>
+                        <select id="antenna_models" name="antenna_models" class="form-control">
+                            <option value="">-- Select Antenna Model --</option>
+                            <!-- Options populated dynamically by JavaScript -->
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="antenna_serial_no" class="form-label">Antenna Serial No.</label>
+                        <input type="text" id="antenna_serial_no" name="antenna_serial_no" class="form-control" value="{{ data.antenna_serial_no }}">
+                    </div>
+                    <div class="mb-3">
+                        <label for="mean_antenna_height_vertical" class="form-label">Mean Antenna Height in meter (Vertical)</label>
+                        <input type="text" id="mean_antenna_height_vertical" name="mean_antenna_height_vertical" class="form-control" value="{{ data.mean_antenna_height_vertical }}">
+                    </div>
+                    <div class="mb-3">
+                        <label for="mean_antenna_height_slant" class="form-label">Mean Antenna Height in meter (Slant)</label>
+                        <input type="text" id="mean_antenna_height_slant" name="mean_antenna_height_slant" class="form-control" value="{{ data.mean_antenna_height_slant }}">
+                    </div>
+                    <div class="mb-3">
+                        <label for="ImageAntennaSlant" class="form-label">Upload Image Showing Antenna Measurement (Slant)</label>
+                        <input type="file" id="ImageAntennaSlant" name="ImageAntennaSlant" class="form-control">
+                    </div>
+                    <div class="mb-3">
+                        <label for="rawfile" class="form-label">Upload Raw File</label>
+                        <input type="file" id="rawfile" name="rawfile" class="form-control">
+                    </div>
+                    <div class="mb-3">
+                        <label for="rinexfile" class="form-label">Upload RINEX File (Version 3.04 or Above)</label>
+                        <input type="file" id="rinexfile" name="rinexfile" class="form-control">
+                    </div>
+                    <div class="mb-3">
+                        <label for="gnssobserverpdf" class="form-label">Upload GNSS Observation Site Log (PDF Format)</label>
+                        <input type="file" id="gnssobserverpdf" name="gnssobserverpdf" class="form-control">
+                    </div>
+                    <div class="mb-3">
+                        <label for="observer_remark" class="form-label">Observer Remark</label>
+                        <textarea id="observer_remark" name="observer_remark" class="form-control">{{ data.observer_remark }}</textarea>
+                    </div>
+                    
+                    
+                </div>
+            </div>
+            <div class="text-center">
+                <button type="submit" class="btn btn-primary">Save</button>
+                
+            </div>
+        </form>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+
+ 
+
+{% endblock body %}
+
+
+{% block js %}
+<script>
+    function calculateDuration() {
+        const startTime = document.getElementById('start_time').value;
+        const closeTime = document.getElementById('close_time').value;
+        const durationField = document.getElementById('duration');
+        const warningMessage = document.getElementById('duration-warning');
+
+        if (startTime && closeTime) {
+            const start = new Date(startTime);
+            const close = new Date(closeTime);
+
+            if (close > start) {
+                const diffInHours = (close - start) / (1000 * 60 * 60);
+                durationField.value = diffInHours.toFixed(2) + ' hours';
+
+                if (diffInHours < 8) {
+                    warningMessage.style.display = 'block';
+                } else {
+                    warningMessage.style.display = 'none';
+                }
+            } else {
+                durationField.value = 'Invalid time range';
+                warningMessage.style.display = 'none';
+            }
+        }
+    }
+
+    document.getElementById('start_time').addEventListener('change', calculateDuration);
+    document.getElementById('close_time').addEventListener('change', calculateDuration);
+</script>
+<script>
+    // Receiver Make and Models
+    document.getElementById('receiver_make').addEventListener('change', function() {
+        const receiverModelDropdown = document.getElementById('receiver_modles');
+        const selectedMake = this.value;
+
+        // Clear existing options
+        receiverModelDropdown.innerHTML = '<option value="">-- Select Receiver Model --</option>';
+
+        // Define model options for each make
+        const receiverModels = {
+            Trimble: [
+                { value: 'R8s', text: 'R8s' },
+                { value: 'R980', text: 'R980' },
+                { value: 'Trimble Alloy', text: 'Trimble Alloy' }
+            ],
+            Leica: [
+                { value: 'GG04', text: 'GG04' },
+                { value: 'GS05', text: 'GS05' },
+                { value: 'GR30', text: 'GR30' },
+                { value: 'GR50', text: 'GR50' }
+            ]
+        };
+
+        // Populate the model dropdown based on selected make
+        if (selectedMake && receiverModels[selectedMake]) {
+            receiverModels[selectedMake].forEach(model => {
+                const option = document.createElement('option');
+                option.value = model.value;
+                option.text = model.text;
+                // Select the existing model if it matches
+                if (model.value === '{{ data.receiver_modles|default_if_none:"" }}') {
+                    option.selected = true;
+                }
+                receiverModelDropdown.appendChild(option);
+            });
+        }
+    });
+
+    // Antenna Make and Models
+    document.getElementById('antenna_make').addEventListener('change', function() {
+        const antennaModelDropdown = document.getElementById('antenna_models');
+        const selectedMake = this.value;
+
+        // Clear existing options
+        antennaModelDropdown.innerHTML = '<option value="">-- Select Antenna Model --</option>';
+
+        // Define model options for each make
+        const antennaModels = {
+            Trimble: [
+                { value: 'R8s', text: 'R8s' },
+                { value: 'R980', text: 'R980' },
+                { value: 'Choke Ring', text: 'Choke Ring' }
+            ],
+            Leica: [
+                { value: 'GG04', text: 'GG04' },
+                { value: 'GS05', text: 'GS05' },
+                { value: 'Choke Ring', text: 'Choke Ring' }
+            ]
+        };
+
+        // Populate the model dropdown based on selected make
+        if (selectedMake && antennaModels[selectedMake]) {
+            antennaModels[selectedMake].forEach(model => {
+                const option = document.createElement('option');
+                option.value = model.value;
+                option.text = model.text;
+                // Select the existing model if it matches
+                if (model.value === '{{ data.antenna_models|default_if_none:"" }}') {
+                    option.selected = true;
+                }
+                antennaModelDropdown.appendChild(option);
+            });
+        }
+    });
+
+    // Trigger change event on page load to populate models if a make is already selected
+    document.getElementById('receiver_make').dispatchEvent(new Event('change'));
+    document.getElementById('antenna_make').dispatchEvent(new Event('change'));
+</script>
+{% endblock js %}

@@ -1,0 +1,301 @@
+{% extends 'base2.html' %}
+
+{% block css %}
+<style>
+    
+    body {
+    font-family: Arial, sans-serif;
+    background-color: #f8f9fa;
+    margin: 0;
+    padding: 0;
+}
+
+.scroll-container {
+    max-height: 618px; /* Adjust height as needed */
+    overflow-y: auto; /* Enables vertical scrolling */
+}
+
+h1 {
+    text-align: center;
+    margin-bottom: 20px;
+    color: #333;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: #fff;
+    border-radius: 8px;
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+}
+
+th, td {
+    padding: 12px 15px;
+    text-align: left;
+    border-bottom: 1px solid #ddd;
+    white-space: nowrap; /* Prevents text wrapping */
+}
+
+thead th {
+    background-color: #3c1089;
+    color: #fff;
+    font-weight: 600;
+    text-transform: uppercase;
+    position: sticky; /* Make the header sticky */
+    top: 0; /* Stick to the top of the container */
+    z-index: 1; /* Ensures the header stays above table content */
+}
+
+tr:nth-child(even) {
+    background-color: #f9f9f9;
+}
+
+tr:hover {
+    background-color: #f5f5f5;
+}
+
+.actions {
+    display: flex;
+    justify-content: center;
+}
+
+.actions a {
+    margin: 0 5px;
+    padding: 6px 12px;
+    color: #fff;
+    text-decoration: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.actions a.edit {
+    background-color: #007bff;
+}
+
+.actions a.delete {
+    background-color: #dc3545;
+}
+
+.actions a:hover {
+    filter: brightness(90%);
+}
+.show-more {
+    color: #007bff;
+    cursor: pointer;
+}
+</style>
+<style>
+    .image-preview {
+        position: absolute;
+        display: none;
+        z-index: 1000;
+        border: 1px solid #ddd;
+        background-color: #fff;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+        max-width: 200px;
+        max-height: 200px;
+    }
+    
+    .image-preview img {
+        width: 100%;
+        height: auto;
+        display: block;
+    }
+    </style>
+{% endblock css %}
+
+{% block body %}
+<div class="container" style="max-width: 1500px;">
+    {% if messages %}
+    <div class="container">
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}" role="alert">
+                {{ message }}
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+    <h1>Gd Data</h1>
+
+    <a href="{% url 'sgw_gdc_download_csv' %}" class="btn btn-primary">Download Data</a>
+    <div class="scroll-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>CORS ID</th>
+                    <th>State Name</th>
+                    <th>Site Name</th>
+                    <th>Site Code</th>
+                    <th>District Name</th>
+                    <th>Tahsil Name</th>
+                    <th>Address</th>
+                    <th>PIN Code</th>
+                    <th>Cors On</th>
+                    <th>Verticality Of Antenna</th>
+                    <th>Authorised Person name & Designation</th>
+                    <th>Authorised Person Contact No.</th>
+                    <th>Last Date of Visit</th>
+                    <th>Inspection Remark</th>
+                    <th>Image East Uploaded By The Field Team</th>
+                    <th>Image West Uploaded By The Field Team</th>
+                    <th>Image North Uploaded By The Field Team</th>
+                    <th>Image South Uploaded By The Field Team</th>
+                    <th>CloseUp Image Uploaded By The Field Team</th>
+                    <th>STATUS</th>
+                    <th>Validation</th>
+                    <th>Action</th>
+                    
+                </tr>
+            </thead>
+            <tbody>
+                {% for gdc in data %}
+                    <tr>
+                        <td>{{ gdc.corsid }}</td>
+                        <td>{{ gdc.state_name }}</td>
+                        <td>{{ gdc.site_name }}</td>
+                        <td>{{ gdc.site_code }}</td>
+                        <td>{{ gdc.dist_name }}</td>
+                        <td>{{ gdc.tahsil_name }}</td>
+                        <td>{{ gdc.address }}</td>
+                        <td>{{ gdc.pin_code }}</td>
+                        <td>{{ gdc.corson }}</td>
+                        <td>{{ gdc.verticality_of_antenna }}</td>
+                        <td>{{ gdc.person_of_gdc }}</td>
+                        <td>{{ gdc.contact_no_of_gdc }}</td>
+                        <td>{{ gdc.last_date_of_gdc_visit }}</td>
+                        <td>
+                            {% if gdc.remark|length > 50 %}
+                                <span class="short-text">{{ gdc.remark|slice:":30" }}...</span>
+                                <span class="full-text" style="display:none;">{{ gdc.remark }}</span>
+                                <span class="show-more" onclick="toggleText(this)">Show more</span>
+                            {% else %}
+                                {{ gdc.remark }}
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if gdc.image_east %}
+                                <a href="{{ gdc.image_east.url }}" target="_blank" 
+                                   class="image-link" 
+                                   data-image="{{ gdc.image_east.url }}">Image</a>
+                            {% else %}
+                                No Image Available
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if gdc.image_west %}
+                                <a href="{{ gdc.image_west.url }}" target="_blank" 
+                                   class="image-link" 
+                                   data-image="{{ gdc.image_west.url }}">Image</a>
+                            {% else %}
+                                No Image Available
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if gdc.image_north %}
+                                <a href="{{ gdc.image_north.url }}" target="_blank" 
+                                   class="image-link" 
+                                   data-image="{{ gdc.image_north.url }}">Image</a>
+                            {% else %}
+                                No Image Available
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if gdc.image_south %}
+                                <a href="{{ gdc.image_south.url }}" target="_blank" 
+                                   class="image-link" 
+                                   data-image="{{ gdc.image_south.url }}">Image</a>
+                            {% else %}
+                                No Image Available
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if gdc.closeup_image %}
+                                <a href="{{ gdc.closeup_image.url }}" target="_blank">Image
+                                    <!-- <img src="{{ gdc.closeup_image.url }}" alt="Image" style="max-width: 100px; max-height: 100px;"> -->
+                                </a>
+                            {% else %}
+                                No Image Available
+                            {% endif %}
+                        </td>
+                        <td>{{ gdc.status }}</td>
+                        <form id="status-form">
+                            {% csrf_token %}
+                            <td>
+                                <input type="checkbox" name="verify_{{ gdc.gdcid }}" data-gdcid="{{ gdc.gdcid }}" {% if gdc.status == 'Verified' %} checked {% endif %}>
+                            </td>
+                            <td class="actions">
+                                <a href="{% url 'oc_sgw_dashboard_gdcedit' gdc.corsid %}" class="edit">Edit</a>
+                            </td>
+                        </form>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    function toggleText(element) {
+        var shortText = element.previousElementSibling.previousElementSibling;
+        var fullText = element.previousElementSibling;
+        
+        if (fullText.style.display === "none") {
+            shortText.style.display = "none";
+            fullText.style.display = "inline";
+            element.textContent = "Show less";
+        } else {
+            shortText.style.display = "inline";
+            fullText.style.display = "none";
+            element.textContent = "Show more";
+        }
+    }
+    </script>
+    <script>
+        document.querySelectorAll('input[type="checkbox"]').forEach(function(checkbox) {
+            checkbox.addEventListener('change', function() {
+                var formData = new FormData();
+                formData.append('csrfmiddlewaretoken', document.querySelector('[name="csrfmiddlewaretoken"]').value);
+                formData.append('gdcid', this.getAttribute('data-gdcid'));
+                formData.append('status', this.checked ? 'Verified' : 'Unverified');
+    
+                var xhr = new XMLHttpRequest();
+                xhr.open('POST', '{% url "oc_sgw_dashboard_update_status" %}', true);
+                xhr.onload = function() {
+                    if (xhr.status >= 200 && xhr.status < 400) {
+                        // Handle successful response
+                        alert('Status updated successfully');
+                    } else {
+                        // Handle error
+                        alert('An error occurred');
+                    }
+                };
+                xhr.send(formData);
+            });
+        });
+    </script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const previewContainer = document.createElement('div');
+            previewContainer.classList.add('image-preview');
+            document.body.appendChild(previewContainer);
+        
+            document.querySelectorAll('.image-link').forEach(link => {
+                link.addEventListener('mouseenter', function(event) {
+                    const imageUrl = this.getAttribute('data-image');
+                    previewContainer.innerHTML = `<img src="${imageUrl}" alt="Preview">`;
+                    previewContainer.style.display = 'block';
+                });
+        
+                link.addEventListener('mousemove', function(event) {
+                    previewContainer.style.top = `${event.pageY + 10}px`;
+                    previewContainer.style.left = `${event.pageX + 10}px`;
+                });
+        
+                link.addEventListener('mouseleave', function() {
+                    previewContainer.style.display = 'none';
+                });
+            });
+        });
+        </script>
+{% endblock body %}

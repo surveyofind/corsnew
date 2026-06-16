@@ -1,0 +1,312 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CORS Database Portal</title>
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Custom CSS -->
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f0f4f8, #d9e2ec);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: linear-gradient(90deg, #007bff, #00c4ff);
+            padding: 30px;
+            color: white;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            border-bottom-left-radius: 20px;
+            border-bottom-right-radius: 20px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin: 0;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .logo {
+            text-align: center;
+            margin: 40px 0;
+        }
+
+        .logo img {
+            max-width: 300px;
+            transition: transform 0.3s ease;
+        }
+
+        .logo img:hover {
+            transform: scale(1.05);
+        }
+
+        .login-container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            transition: transform 0.3s ease;
+        }
+
+        .login-container:hover {
+            transform: translateY(-5px);
+        }
+
+        .login-container h2 {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            color: #444;
+        }
+
+        .form-control {
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-control:focus {
+            border-color: #007bff;
+            box-shadow: 0 0 5px rgba(0, 123, 255, 0.3);
+        }
+
+        .btn-primary {
+            background: linear-gradient(90deg, #007bff, #00c4ff);
+            border: none;
+            padding: 12px;
+            font-weight: 600;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(90deg, #0056b3, #009cff);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 123, 255, 0.4);
+        }
+
+        .signup-link {
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        .signup-link a {
+            color: #007bff;
+            font-weight: 600;
+        }
+
+        .signup-link a:hover {
+            color: #0056b3;
+            text-decoration: underline;
+        }
+
+        .password-input {
+            position: relative;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 10px;
+            top: 38px;
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+
+        /* Table and iframe styles remain unchanged */
+        .table-container { margin-top: 40px; padding: 20px; background: white; border-radius: 15px; box-shadow: 0 8px 20px rgba(0,0,0,0.1); }
+        .scroll-table { max-height: 500px; overflow-y: auto; border-radius: 10px; }
+        .table thead th { background: linear-gradient(90deg, #007bff, #00c4ff); color: white; position: sticky; top: 0; z-index: 2; }
+        .iframe-container iframe { border: none; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); width: 100%; height: 500px; }
+    </style>
+</head>
+<body>
+
+<div class="container-fluid">
+    <div class="header">
+        <h1>CORS Database Portal</h1>
+    </div>
+    <div class="logo">
+        <img src="{% static 'img/logo.png' %}" alt="LOGO">
+    </div>
+
+    <div class="row" style="margin-top: -61px;">
+        <!-- Login Form Section -->
+        <div class="col-md-3">
+            <div class="login-container">
+                <h2>Login</h2>
+                {% if error %}
+                <div style="color: #dc3545; text-align: center; margin-bottom: 15px;">{{ error }}</div>
+                {% endif %}
+
+                <form action="" method="POST">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        <label for="user_type">Select User Type:</label>
+                        <select name="user_type" id="user_type" class="form-control" onchange="updateUserField()" required>
+                            <option value="control_centre">CORS Processing and Monitoring Centre</option>
+                            <option value="vendor">Vendor</option>
+                            <option value="gdc">Geo-Spatial Directorate</option>
+                          
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="username">Username:</label>
+                        <div id="username-container">
+                            <input type="text" name="username" id="username" class="form-control" placeholder="Enter username" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">Password:</label>
+                        <div class="password-input">
+                            <input type="password" name="password" id="password" class="form-control" required>
+                            <span class="toggle-password" onclick="togglePasswordVisibility()">👁</span>
+                        </div>
+                        <a href="{% url 'forgot_password' %}">Forgot Password?</a>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block">Login</button>
+                    
+                    <p class="signup-link"><b>Director Login</b> <a href="{% url 'directorgrflogin' %}">Click Here</a></p>
+                    <p class="signup-link"><b>Admin Login</b> <a href="{% url 'corsadmin_login' %}">Click Here</a></p>
+                    
+                  
+                </form>
+            </div>
+        </div>
+
+        <!-- Iframe/Map Section -->
+        <div class="col-md-9">
+            <div class="iframe-container">
+                <iframe src="https://corswebmap.surveyofindia.gov.in/index" width="100%" height="500"></iframe>
+            </div>
+        </div>
+    </div>
+
+    <!-- CORS Inspection Report Table -->
+    <div class="row">
+        <div class="col-md-12">
+            <div class="table-container">
+                <h3>CORS Inspection Report</h3>
+                <a href="{% url 'download_table_csv' %}" class="btn btn-primary mb-3">Download CSV</a>
+                <div class="scroll-table">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>GD NAME</th>
+                                <th>TARGET</th>
+                                <th>NO OF CORS (Inspected In Last Six Month)</th>
+                                <th>NO OF CORS (Inspected Till Date)</th>
+                                <th>NO OF CORS OTHER DEPARTMENT (Inspected Till Date)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in results %}
+                            <tr>
+                                <td>{{ item.gdc_username }}</td>
+                                <td>{{ item.total_benchmark_count }}</td>
+                                <td>{{ item.corsid_count }}</td>
+                                <td>{{ item.alldata_count }}</td>
+                                <td>{{ item.cors_inventory_count }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="text-center">No data available.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Bootstrap JS and dependencies -->
+<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+<script>
+    function togglePasswordVisibility() {
+        var passwordInput = document.getElementById("password");
+        var toggleButton = document.querySelector(".toggle-password");
+        if (passwordInput.type === "password") {
+            passwordInput.type = "text";
+            toggleButton.innerHTML = "👀";
+        } else {
+            passwordInput.type = "password";
+            toggleButton.innerHTML = "👁";
+        }
+    }
+
+    // Dynamically change Username field based on User Type
+    function updateUserField() {
+        const userType = document.getElementById("user_type").value;
+        const container = document.getElementById("username-container");
+
+        if (userType === "gd_director") {
+            container.innerHTML = `
+                <select name="username" id="username" class="form-control" required>
+                    <option value="" disabled selected>-- Select Username --</option>
+                    <option value="Director-Andhra Pradesh & Telangana GD">Director-Andhra Pradesh & Telangana GD</option>
+                    <option value="Director-Assam & Nagaland and TMMz GD">Director-Assam & Nagaland and TMMz GD</option>
+                    <option value="Director-Gujarat Daman & Diu GD">Director-Gujarat Daman & Diu GD</option>
+                    <option value="Director-Jammu & Kashmir and Ladakh GD">Director-Jammu & Kashmir and Ladakh GD</option>
+                    <option value="Director-Jharkhand & Bihar GD">Director-Jharkhand & Bihar GD</option>
+                    <option value="Director-Maharashtra and Goa GD">Director-Maharashtra and Goa GD</option>
+                    <option value="Director-Meghalaya and Arunachal Pradesh GD">Director-Meghalaya and Arunachal Pradesh GD</option>
+                    <option value="Director-Delhi GD">Director-Delhi GD</option>
+                    <option value="Director-Odisha & Chhattishgarh GD">Director-Odisha & Chhattisgarh GD</option>
+                    <option value="Director-Karnataka GD">Director-Karnataka GD</option>
+                    <option value="Director-Rajasthan GD">Director-Rajasthan GD</option>
+                    <option value="Director-Uttar Pradesh GD">Director-Uttar Pradesh GD</option>
+                    <option value="Director-Uttarakhand GD">Director-Uttarakhand GD</option>
+                    <option value="Director-Madhya Pradesh GD">Director-Madhya Pradesh GD</option>
+                    <option value="Director-Punjab, Haryana, Himachal Pardesh  & Chandigarh GD">Director-Punjab, Haryana, Himachal Pradesh & Chandigarh GD</option>
+                    <option value="Director-Tamilnadu, Pondicherry and Andaman & Nicobar Island GD">Director-Tamilnadu, Pondicherry and Andaman & Nicobar Island GD</option>
+                    <option value="Director-West Bengal & Sikkim GD">Director-West Bengal & Sikkim GD</option>
+                    <option value="Incharge-Kerala & Lakshdweep Wing">Incharge-Kerala & Lakshdweep Wing</option>
+                    <option value="Incharge-Jharkhand & Bihar Wing">Incharge-Jharkhand & Bihar Wing</option>
+                    <option value="Incharge-Odisha & Chhattisgarh Wing">Incharge-Odisha & Chhattisgarh Wing</option>
+                    <option value="Incharge-TMMz Wing">Incharge-TMMz Wing</option>
+                </select>`;
+        }
+        else if (userType === "gdc") {
+            container.innerHTML = `
+                <select name="username" id="username" class="form-control" required>
+                    <option value="" disabled selected>Select GDC User</option>
+                    {% for user in gd_users %}
+                    <option value="{{ user.username }}">{{ user.username }}</option>
+                    {% endfor %}
+                </select>`;
+        }
+        else {
+            container.innerHTML = `<input type="text" name="username" id="username" class="form-control" placeholder="Enter username" required>`;
+        }
+    }
+
+    // Initialize on page load
+    document.addEventListener("DOMContentLoaded", function () {
+        updateUserField();
+    });
+</script>
+
+</body>
+</html>
